@@ -4,17 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import ProductCard from "./ProductCard";
-
-const CATEGORIES = [
-  "All",
-  "Check Shirts",
-  "Shirts",
-  "Polo Shirts",
-  "T-Shirts",
-  "Hoodies",
-  "Jeans",
-  "Dress Pants",
-];
+import { categories as ALL_CATEGORIES } from "@/data/products";
 
 const AVAILABILITY_FILTERS = [
   { label: "All", value: "all" },
@@ -28,10 +18,20 @@ function ProductGridContent({ title, products, viewAllHref = "/shop" }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  // Only show category buttons that actually have products
+  // (so Hoodies / Pants appear automatically once you add them).
+  const categoryList = useMemo(
+    () => [
+      "All",
+      ...ALL_CATEGORIES.filter((c) => products.some((p) => p.category === c)),
+    ],
+    [products]
+  );
+
   // Initialize from the URL so links like /shop?category=Check%20Shirts work.
   const urlCategory = searchParams.get("category");
   const initialCategory =
-    urlCategory && CATEGORIES.includes(urlCategory) ? urlCategory : "All";
+    urlCategory && categoryList.includes(urlCategory) ? urlCategory : "All";
 
   const [category, setCategory] = useState(initialCategory);
   const [availability, setAvailability] = useState("all");
@@ -40,8 +40,8 @@ function ProductGridContent({ title, products, viewAllHref = "/shop" }) {
   // while already on /shop, or using the browser back button).
   useEffect(() => {
     const current = searchParams.get("category");
-    setCategory(current && CATEGORIES.includes(current) ? current : "All");
-  }, [searchParams]);
+    setCategory(current && categoryList.includes(current) ? current : "All");
+  }, [searchParams, categoryList]);
 
   function selectCategory(cat) {
     setCategory(cat);
@@ -56,14 +56,17 @@ function ProductGridContent({ title, products, viewAllHref = "/shop" }) {
   }
 
   const filteredProducts = useMemo(() => {
-    return products.filter((p) => {
-      const categoryMatch = category === "All" || p.category === category;
-      const availabilityMatch =
-        availability === "all" ||
-        (availability === "available" && !p.sold) ||
-        (availability === "sold" && p.sold);
-      return categoryMatch && availabilityMatch;
-    });
+    return products
+      .filter((p) => {
+        const categoryMatch = category === "All" || p.category === category;
+        const availabilityMatch =
+          availability === "all" ||
+          (availability === "available" && !p.sold) ||
+          (availability === "sold" && p.sold);
+        return categoryMatch && availabilityMatch;
+      })
+      // Available products first, sold-out ones last (keeps original order otherwise).
+      .sort((a, b) => Number(!!a.sold) - Number(!!b.sold));
   }, [products, category, availability]);
 
   return (
@@ -80,7 +83,7 @@ function ProductGridContent({ title, products, viewAllHref = "/shop" }) {
 
       {/* Category filter */}
       <div className="flex flex-wrap gap-2 mb-4">
-        {CATEGORIES.map((cat) => (
+        {categoryList.map((cat) => (
           <button
             key={cat}
             type="button"

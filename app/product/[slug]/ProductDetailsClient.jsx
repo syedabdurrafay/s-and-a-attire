@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { formatPKR, products } from "@/data/products";
+import { formatPKR, getProductImage, products } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 import ProductGrid from "@/components/ProductGrid";
 
@@ -11,8 +11,10 @@ export default function ProductDetailsClient({ product }) {
   const { addItem } = useCart();
   const [size, setSize] = useState(null);
   const [error, setError] = useState(false);
+  const isSold = product.sold === true;
 
   function handleAddToCart() {
+    if (isSold) return;
     if (!size) {
       setError(true);
       return;
@@ -22,12 +24,10 @@ export default function ProductDetailsClient({ product }) {
   }
 
   const related = products
-    .filter(
-      (p) =>
-        p.category === product.category &&
-        p.slug !== product.slug
-    )
+    .filter((p) => p.category === product.category && p.slug !== product.slug)
     .slice(0, 4);
+
+  const categoryHref = `/shop?category=${encodeURIComponent(product.category)}`;
 
   return (
     <>
@@ -38,7 +38,7 @@ export default function ProductDetailsClient({ product }) {
             Home
           </Link>
           <span className="mx-2">/</span>
-          <Link href={`/shop?category=${product.category}`} className="hover:text-rust focus-ring">
+          <Link href={categoryHref} className="hover:text-rust focus-ring">
             {product.category}
           </Link>
           <span className="mx-2">/</span>
@@ -47,16 +47,21 @@ export default function ProductDetailsClient({ product }) {
 
         {/* Product */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
-          {/* Product Image */}
+          {/* Product Image (real photo, full colour) */}
           <div className="relative aspect-[3/4] bg-paperDim">
             <Image
-              src={`https://picsum.photos/seed/${product.seed}/900/1200`}
-              alt={product.name}
+              src={getProductImage(product)}
+              alt={`${product.name} — ${product.blurb}`}
               fill
               priority
-              className="object-cover grayscale"
+              className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
+            {isSold && (
+              <span className="absolute top-4 right-4 bg-red-600 text-paper font-mono text-[10px] uppercase tracking-widest2 px-2 py-1">
+                Sold
+              </span>
+            )}
           </div>
 
           {/* Product Information */}
@@ -86,11 +91,13 @@ export default function ProductDetailsClient({ product }) {
                 {product.sizes.map((s) => (
                   <button
                     key={s}
+                    type="button"
+                    disabled={isSold}
                     onClick={() => {
                       setSize(s);
                       setError(false);
                     }}
-                    className={`min-w-[3rem] px-3 py-2 font-mono text-sm border transition-colors focus-ring ${
+                    className={`min-w-[3rem] px-3 py-2 font-mono text-sm border transition-colors focus-ring disabled:opacity-40 disabled:cursor-not-allowed ${
                       size === s
                         ? "bg-ink text-paper border-ink"
                         : "border-ink/20 hover:border-ink"
@@ -104,10 +111,12 @@ export default function ProductDetailsClient({ product }) {
 
             {/* Add To Bag */}
             <button
+              type="button"
               onClick={handleAddToCart}
-              className="mt-8 w-full sm:w-auto bg-ink text-paper px-10 py-4 font-mono text-xs uppercase tracking-widest2 hover:bg-rust transition-colors focus-ring"
+              disabled={isSold}
+              className="mt-8 w-full sm:w-auto bg-ink text-paper px-10 py-4 font-mono text-xs uppercase tracking-widest2 hover:bg-rust transition-colors focus-ring disabled:bg-ink/30 disabled:cursor-not-allowed disabled:hover:bg-ink/30"
             >
-              Add to Bag
+              {isSold ? "Sold Out" : "Add to Bag"}
             </button>
 
             {/* Details */}
@@ -133,7 +142,7 @@ export default function ProductDetailsClient({ product }) {
         <ProductGrid
           title="You May Also Like"
           products={related}
-          viewAllHref={`/shop?category=${product.category}`}
+          viewAllHref={categoryHref}
         />
       )}
     </>

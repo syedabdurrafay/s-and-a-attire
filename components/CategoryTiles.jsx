@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { products } from "@/data/products";
 
+// A tile only shows once that category has at least one product,
+// so Hoodies / Pants appear automatically when you add them to data/products.js.
 const TILES = [
   {
     label: "Check Shirts",
@@ -15,14 +18,14 @@ const TILES = [
     href: "/shop?category=Shirts",
   },
   {
-    label: "Polo Shirts",
-    tagline: "Smart-casual, all day comfort.",
-    href: "/shop?category=Polo%20Shirts",
-  },
-  {
     label: "T-Shirts",
     tagline: "Essential layers, built to move.",
     href: "/shop?category=T-Shirts",
+  },
+  {
+    label: "Jackets",
+    tagline: "Layer up with outlet picks.",
+    href: "/shop?category=Jackets",
   },
   {
     label: "Hoodies",
@@ -30,19 +33,19 @@ const TILES = [
     href: "/shop?category=Hoodies",
   },
   {
-    label: "Jeans",
-    tagline: "Durable denim, everyday fit.",
-    href: "/shop?category=Jeans",
-  },
-  {
-    label: "Dress Pants",
-    tagline: "Tailored fits for sharper days.",
-    href: "/shop?category=Dress%20Pants",
+    label: "Pants",
+    tagline: "Everyday fits, ready to wear.",
+    href: "/shop?category=Pants",
   },
 ];
 
 export default function CategoryTiles() {
   const scrollRef = useRef(null);
+
+  const visibleTiles = useMemo(
+    () => TILES.filter((t) => products.some((p) => p.category === t.label)),
+    []
+  );
 
   useEffect(() => {
     const scrollContainer = scrollRef.current;
@@ -66,6 +69,7 @@ export default function CategoryTiles() {
     };
 
     const handleMouseLeave = () => {
+      cancelAnimationFrame(animationId);
       scroll();
     };
 
@@ -96,7 +100,7 @@ export default function CategoryTiles() {
           className="flex gap-6 overflow-x-hidden scroll-smooth cursor-grab px-4"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          {[...TILES, ...TILES].map((tile, index) => (
+          {[...visibleTiles, ...visibleTiles].map((tile, index) => (
             <Link
               key={`${tile.label}-${index}`}
               href={tile.href}

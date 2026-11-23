@@ -1,319 +1,224 @@
-// Static catalog for S & A Attire.
-// All product photography is local, served from /public/images.
-// No external image services or placeholders are used.
+// Static catalog for S & A Attire (outlet: men, women and more).
+// All product photography is local, served from /public/available and /public/soldout.
+//
+// HOW TO ADD A NEW PRODUCT LATER
+//   1. Put the image in the right folder under /public.
+//   2. Add ONE line in the matching list below:  ["file-name.jpeg"]  or  ["file-name.jpeg", "Custom Name"]
+//   3. Done. The shop grid, filters, category tiles and the product page all update automatically.
 
-// Updated categories - Men's wear only
+// Category order used by the shop filter and the category tiles.
+// Categories with no products yet (Hoodies, Pants) stay hidden until you add products.
 export const categories = [
   "Check Shirts",
   "Shirts",
-  "Polo Shirts",
   "T-Shirts",
+  "Jackets",
   "Hoodies",
-  "Jeans",
-  "Dress Pants",
+  "Pants",
+  "Zip Necks",
+  "Other",
 ];
 
-// Must match the CATEGORIES array in ProductGrid.jsx exactly.
-export const productTypes = [
+// Kept for compatibility with any code that still imports it.
+export const productTypes = categories;
+
+// ---------- Prices (PKR) ----------
+const PRICES = {
+  "Check Shirts": 3500,
+  Shirts: 3500,
+  "T-Shirts": 1799,
+  Jackets: 4500,
+  // Hoodies: 0,   // add price when hoodie photos are ready
+  // Pants: 0,     // add price when pants photos are ready
+};
+
+// ---------- Sizes ----------
+const SIZES = {
+  "Check Shirts": ["S", "M", "L", "XL", "XXL"],
+  Shirts: ["S", "M", "L", "XL", "XXL"],
+  "T-Shirts": ["S", "M", "L", "XL"],
+  Jackets: ["S", "M", "L", "XL"],
+};
+
+const DEFAULT_SIZES = ["S", "M", "L", "XL"];
+const DEFAULT_BLURB = "From the S & A Attire outlet.";
+
+const BLURBS = {
+  "Check Shirts": "Checked shirt from the S & A Attire outlet. Easy to style, easy to wear.",
+  Shirts: "Everyday shirt from the S & A Attire outlet, a clean fit for any day.",
+  "T-Shirts": "Comfortable everyday tee from the S & A Attire outlet.",
+  Jackets: "Layer-ready jacket from the S & A Attire outlet.",
+};
+
+// ---------- Builder ----------
+const counters = {};
+
+function item({ category, prefix, label, folder, file, name, sold = false }) {
+  counters[prefix] = (counters[prefix] || 0) + 1;
+  const n = String(counters[prefix]).padStart(2, "0");
+  const sizes = SIZES[category] || DEFAULT_SIZES;
+  return {
+    slug: `${prefix}-${n}`,
+    name: name || `${label} ${n}`,
+    category,
+    type: category,
+    price: PRICES[category],
+    // encodeURI turns spaces in file names into %20 so the image URL is valid.
+    image: encodeURI(`/${folder}/${file}`),
+    blurb: BLURBS[category] || DEFAULT_BLURB,
+    details: [`Available sizes: ${sizes.join(", ")}`, "Outlet piece, limited stock"],
+    sizes,
+    sold,
+  };
+}
+
+function group(category, prefix, label, folder, files, sold = false) {
+  return files.map((f) => {
+    const [file, name] = Array.isArray(f) ? f : [f];
+    return item({ category, prefix, label, folder, file, name, sold });
+  });
+}
+
+// ---------- AVAILABLE ----------
+const availableCheckShirts = group(
   "Check Shirts",
+  "check-shirt",
+  "Check Shirt",
+  "available/checkshirts",
+  [
+    "chckshrtyel.jpeg",
+    "checkshirtgy.jpeg",
+    "checkshirtred.jpeg",
+    "checkshrtgr.jpeg",
+    "checkshrtyello.jpeg",
+    "WhatsApp Image 2026-11-18 at 1.46.57 AM (1).jpeg",
+  ]
+);
+
+const availableShirts = group("Shirts", "shirt", "Shirt", "available/shirts", [
+  "lineblshrt.jpeg",
+  "liningshirt.jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.55 AM (1).jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.55 AM (2).jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.55 AM.jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.56 AM (2).jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.56 AM (4).jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.56 AM.jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.57 AM (2).jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.57 AM (3).jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.59 AM (1).jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.59 AM (2).jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.59 AM (3).jpeg",
+  "WhatsApp Image 2026-11-18 at 1.46.59 AM.jpeg",
+  "WhatsApp Image 2026-11-18 at 1.47.00 AM (1).jpeg",
+  "WhatsApp Image 2026-11-18 at 1.47.00 AM (2).jpeg",
+  "WhatsApp Image 2026-11-18 at 1.47.00 AM.jpeg",
+  "WhatsApp Image 2026-11-18 at 1.47.01 AM (3).jpeg",
+]);
+
+const availableTShirts = group("T-Shirts", "t-shirt", "T-Shirt", "available/tshirts", [
+  "tshirtoff.jpeg",
+  "tshrt.jpeg",
+  "WhatsApp Image 2026-11-23 at 2.51.36 PM.jpeg",
+]);
+
+// Jackets: names come from the file names (edit any name here if a colour is wrong).
+const availableJackets = group("Jackets", "jacket", "Jacket", "available/jackets", [
+  ["blackjckt.jpeg", "Black Jacket"],
+  ["bluejacaket.jpeg", "Blue Jacket"],
+  ["brownjacket.jpeg", "Brown Jacket"],
+  ["brownjckt.jpeg", "Brown Jacket (2)"],
+  ["charcoaljacaket.jpeg", "Charcoal Jacket"],
+  ["darkbluejckt.jpeg", "Dark Blue Jacket"],
+  ["darkgreenjacket.jpeg", "Dark Green Jacket"],
+  ["denimjacket.jpeg", "Denim Jacket"],
+  ["dnmjckt.jpeg", "Denim Jacket (2)"],
+  ["lightcharcoaljacaket.jpeg", "Light Charcoal Jacket"],
+  ["lightgreenjckt.jpeg", "Light Green Jacket"],
+  ["maroonjacket.jpeg", "Maroon Jacket"],
+  ["mroonjckt.jpeg", "Maroon Jacket (2)"],
+  "WhatsApp Image 2026-11-18 at 1.47.19 AM.jpeg",
+]);
+
+// ---------- SOLD OUT ----------
+// Every image in /public/soldout is listed here. They show with a "Sold" badge
+// and can't be opened or ordered. Zip Necks and Other have no price yet (price is hidden).
+// To move an image to a different category, move its line to another group below.
+const soldCheckShirts = group(
+  "Check Shirts",
+  "check-shirt",
+  "Check Shirt",
+  "soldout",
+  ["shirt2.jpg", "shirt3.jpg", "shirt4.jpeg", "shirt5.jpg", "shirt6.jpeg"],
+  true
+);
+
+const soldShirts = group(
   "Shirts",
-  "Polo Shirts",
-  "T-Shirts",
-  "Hoodies",
-  "Jeans",
-  "Dress Pants",
-];
+  "shirt",
+  "Shirt",
+  "soldout",
+  [
+    "shirt1.jpeg",
+    "blackshirt1.jpg",
+    "shirtlime.jpeg",
+    "shrtbl.jpeg",
+    "shrtgray.jpeg",
+    "shrtlime.jpeg",
+    "shrtred.jpeg",
+  ],
+  true
+);
+
+const soldZipNecks = group(
+  "Zip Necks",
+  "zip-neck",
+  "Zip Neck",
+  "soldout",
+  [
+    ["neckzipblck.jpeg", "Zip Neck — Black"],
+    ["neckzipblu.jpeg", "Zip Neck — Blue"],
+    ["neckzipw.jpeg", "Zip Neck — White"],
+    ["zipneckblck.jpeg", "Zip Neck — Black (2)"],
+    ["zipneckblk.jpeg", "Zip Neck — Black (3)"],
+    ["zipneckblue.jpeg", "Zip Neck — Blue (2)"],
+    ["zipneckbr.jpeg", "Zip Neck — Brown"],
+    ["zipneckmaron.jpeg", "Zip Neck — Maroon"],
+  ],
+  true
+);
+
+// Remaining soldout images (names didn't say what they are). Rename / move as needed.
+const soldOther = group(
+  "Other",
+  "item",
+  "Item",
+  "soldout",
+  [
+    "1.jpg",
+    "2.jpg",
+    "bestduoo.jpg",
+    "bestduuu.jpg",
+    "m1.jpg",
+    "model1.jpg",
+    "modelman.jpg",
+    "qin-fan-KfqgYzoH3Vk-unsplash.jpg",
+    "room.jpg",
+    "WhatsApp Image 2026-11-23 at 2.51.56 PM.jpeg",
+    "WhatsApp Image 2026-11-23 at 2.52.17 PM.jpeg",
+  ],
+  true
+);
 
 export const products = [
-  // Check Shirts
-  {
-    slug: "check-shirt-classic",
-    name: "Check Shirt — Classic",
-    category: "Check Shirts",
-    type: "Check Shirts",
-    price: 3900,
-    image: "/images/shirt2.jpg",
-    blurb: "Everyday checked shirt in a classic weave, tailored for a clean, regular fit.",
-    details: ["100% cotton yarn-dyed check", "Regular fit", "Button-down collar", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL", "XXL"],
-    sold: true,
-  },
-  {
-    slug: "check-shirt-slim",
-    name: "Check Shirt — Slim",
-    category: "Check Shirts",
-    type: "Check Shirts",
-    price: 3900,
-    image: "/images/shirt3.jpg",
-    blurb: "Same signature check, cut closer to the body for a slimmer silhouette.",
-    details: ["100% cotton yarn-dyed check", "Slim fit", "Button-down collar", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: true,
-  },
-  {
-    slug: "check-flannel",
-    name: "Check Flannel",
-    category: "Check Shirts",
-    type: "Check Shirts",
-    price: 4450,
-    image: "/images/shirt4.jpeg",
-    blurb: "Brushed flannel check, soft-handed and warm for Karachi's cooler nights.",
-    details: ["Brushed cotton flannel", "Regular fit", "Single chest pocket", "Machine wash cold, tumble dry low"],
-    sizes: ["S", "M", "L", "XL", "XXL"],
-    sold: true,
-  },
-  {
-    slug: "micro-check",
-    name: "Micro-Check Shirt",
-    category: "Check Shirts",
-    type: "Check Shirts",
-    price: 4100,
-    image: "/images/shirt5.jpg",
-    blurb: "Fine micro-check pattern for a subtler, boardroom-ready take on the checked shirt.",
-    details: ["Cotton poplin, micro-check weave", "Regular fit", "Spread collar", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: true,
-  },
-  {
-    slug: "weekend-check",
-    name: "Weekend Check Shirt",
-    category: "Check Shirts",
-    type: "Check Shirts",
-    price: 4100,
-    image: "/images/shirt6.jpeg",
-    blurb: "A relaxed, oversized check shirt built for easy weekend wear.",
-    details: ["Cotton flannel check", "Oversized fit", "Dropped shoulder seam", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: true,
-  },
-
-  // Shirts
-  {
-    slug: "classic-white-shirt",
-    name: "Classic White Shirt",
-    category: "Shirts",
-    type: "Shirts",
-    price: 3500,
-    image: "/images/shirt1.jpg",
-    blurb: "Everyday essential white shirt with a sharp, tailored fit.",
-    details: ["100% cotton", "Regular fit", "Spread collar", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL", "XXL"],
-    sold: false,
-  },
-  {
-    slug: "oxford-blue-shirt",
-    name: "Oxford Blue Shirt",
-    category: "Shirts",
-    type: "Shirts",
-    price: 3800,
-    image: "/images/shirt7.jpg",
-    blurb: "Classic Oxford weave in a versatile blue shade.",
-    details: ["100% cotton Oxford", "Regular fit", "Button-down collar", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: false,
-  },
-  {
-    slug: "linen-blend-shirt",
-    name: "Linen Blend Shirt",
-    category: "Shirts",
-    type: "Shirts",
-    price: 4200,
-    image: "/images/shirt8.jpg",
-    blurb: "Lightweight linen blend for Karachi's warmer days.",
-    details: ["55% linen, 45% cotton", "Relaxed fit", "Spread collar", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: false,
-  },
-
-  // Polo Shirts
-  {
-    slug: "classic-polo-navy",
-    name: "Classic Polo — Navy",
-    category: "Polo Shirts",
-    type: "Polo Shirts",
-    price: 3200,
-    image: "/images/polo1.jpg",
-    blurb: "Smart-casual polo with all-day comfort and a classic fit.",
-    details: ["100% cotton pique", "Regular fit", "Ribbed collar", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: false,
-  },
-  {
-    slug: "polo-white",
-    name: "Polo Shirt — White",
-    category: "Polo Shirts",
-    type: "Polo Shirts",
-    price: 3200,
-    image: "/images/polo2.jpg",
-    blurb: "Clean white polo, perfect for layering or wearing solo.",
-    details: ["100% cotton pique", "Regular fit", "Ribbed collar", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: false,
-  },
-  {
-    slug: "polo-maroon",
-    name: "Polo Shirt — Maroon",
-    category: "Polo Shirts",
-    type: "Polo Shirts",
-    price: 3400,
-    image: "/images/polo3.jpg",
-    blurb: "Rich maroon polo for a pop of color in your wardrobe.",
-    details: ["100% cotton pique", "Regular fit", "Ribbed collar", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: false,
-  },
-
-  // T-Shirts
-  {
-    slug: "essential-tshirt-black",
-    name: "Essential T-Shirt — Black",
-    category: "T-Shirts",
-    type: "T-Shirts",
-    price: 2500,
-    image: "/images/tshirt1.jpg",
-    blurb: "Essential black tee built to move and last.",
-    details: ["100% cotton jersey", "Regular fit", "Crew neck", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: false,
-  },
-  {
-    slug: "essential-tshirt-white",
-    name: "Essential T-Shirt — White",
-    category: "T-Shirts",
-    type: "T-Shirts",
-    price: 2500,
-    image: "/images/tshirt2.jpg",
-    blurb: "Crisp white tee, your go-to everyday layer.",
-    details: ["100% cotton jersey", "Regular fit", "Crew neck", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: false,
-  },
-  {
-    slug: "essential-tshirt-grey",
-    name: "Essential T-Shirt — Grey",
-    category: "T-Shirts",
-    type: "T-Shirts",
-    price: 2500,
-    image: "/images/tshirt3.jpg",
-    blurb: "Versatile grey tee for any occasion.",
-    details: ["100% cotton jersey", "Regular fit", "Crew neck", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: false,
-  },
-
-  // Hoodies
-  {
-    slug: "classic-hoodie-black",
-    name: "Classic Hoodie — Black",
-    category: "Hoodies",
-    type: "Hoodies",
-    price: 5500,
-    image: "/images/hoodie1.jpg",
-    blurb: "Cozy black hoodie for the city cold.",
-    details: ["80% cotton, 20% polyester", "Regular fit", "Kangaroo pocket", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: false,
-  },
-  {
-    slug: "classic-hoodie-grey",
-    name: "Classic Hoodie — Grey",
-    category: "Hoodies",
-    type: "Hoodies",
-    price: 5500,
-    image: "/images/hoodie2.jpg",
-    blurb: "Soft grey hoodie for everyday comfort.",
-    details: ["80% cotton, 20% polyester", "Regular fit", "Kangaroo pocket", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: false,
-  },
-  {
-    slug: "zip-hoodie-navy",
-    name: "Zip Hoodie — Navy",
-    category: "Hoodies",
-    type: "Hoodies",
-    price: 5800,
-    image: "/images/hoodie3.jpg",
-    blurb: "Full-zip hoodie in deep navy.",
-    details: ["80% cotton, 20% polyester", "Regular fit", "Full zip closure", "Machine wash cold"],
-    sizes: ["S", "M", "L", "XL"],
-    sold: false,
-  },
-
-  // Jeans
-  {
-    slug: "slim-fit-jeans-blue",
-    name: "Slim Fit Jeans — Blue",
-    category: "Jeans",
-    type: "Jeans",
-    price: 4500,
-    image: "/images/jeans1.jpg",
-    blurb: "Durable blue denim with a modern slim fit.",
-    details: ["100% cotton denim", "Slim fit", "Classic 5-pocket", "Machine wash cold"],
-    sizes: ["30", "32", "34", "36", "38"],
-    sold: false,
-  },
-  {
-    slug: "skinny-jeans-black",
-    name: "Skinny Fit Jeans — Black",
-    category: "Jeans",
-    type: "Jeans",
-    price: 4700,
-    image: "/images/jeans2.jpg",
-    blurb: "Black skinny jeans for a sleeker silhouette.",
-    details: ["98% cotton, 2% elastane", "Skinny fit", "Classic 5-pocket", "Machine wash cold"],
-    sizes: ["30", "32", "34", "36"],
-    sold: false,
-  },
-  {
-    slug: "regular-jeans-grey",
-    name: "Regular Fit Jeans — Grey",
-    category: "Jeans",
-    type: "Jeans",
-    price: 4300,
-    image: "/images/jeans3.jpg",
-    blurb: "Comfortable grey jeans with a classic regular fit.",
-    details: ["100% cotton denim", "Regular fit", "Classic 5-pocket", "Machine wash cold"],
-    sizes: ["30", "32", "34", "36", "38"],
-    sold: false,
-  },
-
-  // Dress Pants
-  {
-    slug: "tailored-pants-black",
-    name: "Tailored Dress Pants — Black",
-    category: "Dress Pants",
-    type: "Dress Pants",
-    price: 4800,
-    image: "/images/pants1.jpg",
-    blurb: "Sharp black dress pants for formal occasions.",
-    details: ["70% polyester, 30% viscose", "Regular fit", "Flat front", "Dry clean only"],
-    sizes: ["30", "32", "34", "36", "38"],
-    sold: false,
-  },
-  {
-    slug: "tailored-pants-navy",
-    name: "Tailored Dress Pants — Navy",
-    category: "Dress Pants",
-    type: "Dress Pants",
-    price: 4800,
-    image: "/images/pants2.jpg",
-    blurb: "Navy dress pants for a polished look.",
-    details: ["70% polyester, 30% viscose", "Regular fit", "Flat front", "Dry clean only"],
-    sizes: ["30", "32", "34", "36"],
-    sold: false,
-  },
-  {
-    slug: "tailored-pants-charcoal",
-    name: "Tailored Dress Pants — Charcoal",
-    category: "Dress Pants",
-    type: "Dress Pants",
-    price: 5000,
-    image: "/images/pants3.jpg",
-    blurb: "Charcoal dress pants for versatile styling.",
-    details: ["70% polyester, 30% viscose", "Slim fit", "Flat front", "Dry clean only"],
-    sizes: ["30", "32", "34", "36"],
-    sold: false,
-  },
+  ...availableCheckShirts,
+  ...availableShirts,
+  ...availableTShirts,
+  ...availableJackets,
+  ...soldCheckShirts,
+  ...soldShirts,
+  ...soldZipNecks,
+  ...soldOther,
 ];
 
 export function getProductBySlug(slug) {
@@ -331,10 +236,12 @@ export function getProductsByType(type) {
 }
 
 export function formatPKR(amount) {
+  // Products without a price yet (e.g. some sold-out items) show nothing.
+  if (typeof amount !== "number") return "";
   return `Rs. ${amount.toLocaleString("en-PK")}`;
 }
 
-// Every product now has a real local image, so this just returns it directly.
+// Every product has a real local image, so this just returns it directly.
 export function getProductImage(product) {
   return product.image;
 }
