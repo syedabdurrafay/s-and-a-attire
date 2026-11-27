@@ -1,14 +1,18 @@
 import Link from "next/link";
 import Image from "next/image";
 
+// Change this one line to match the real file in /public (letters must match exactly).
+// Examples: "/images/m1.jpg"  or  "/soldout/m1.jpg"
+const IMAGE_SRC = "/images/m1.jpg";
+
 export default function SeasonBanner() {
   return (
     <section className="relative bg-ink text-paper" aria-labelledby="season-heading">
       <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 items-stretch">
         {/* Image side — fills the entire column, no gaps */}
-        <div className="relative w-full h-[70vh] sm:h-[80vh] lg:h-auto order-2 lg:order-1 overflow-hidden">
+        <div className="relative w-full h-[70vh] sm:h-[80vh] lg:h-auto order-2 lg:order-1 overflow-hidden bg-paperDim">
           <Image
-            src="/images/m1.jpg"
+            src={IMAGE_SRC}
             alt="Model wearing the S & A Attire check shirt, part of the new season Karachi menswear collection"
             fill
             className="object-cover"
@@ -24,7 +28,7 @@ export default function SeasonBanner() {
           </p>
           <h2
             id="season-heading"
-            className="font-display text-4xl sm:text-5xl leading-[0.95] mt-4"
+            className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[0.95] mt-4"
           >
             NEW
             <br />
