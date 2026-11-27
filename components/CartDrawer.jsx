@@ -4,12 +4,27 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useCart } from "@/context/CartContext";
-import { formatPKR } from "@/data/products";
+import { formatPKR, getProductImage, products } from "@/data/products";
 
 // WhatsApp number in international format (no +, no spaces, no leading 0)
 const WHATSAPP_NUMBER = "923102275215";
 
 const EMPTY_FORM = { name: "", phone: "", city: "", address: "", note: "" };
+
+// Find the real product for a cart item so we can use its photo
+function findProduct(item) {
+  return (
+    products.find((p) => p.slug === item.slug) ||
+    products.find((p) => p.name === item.name) ||
+    null
+  );
+}
+
+function getItemImage(item) {
+  const p = findProduct(item);
+  if (p) return getProductImage(p);
+  return item.image || null;
+}
 
 export default function CartDrawer() {
   const cart = useCart();
@@ -52,12 +67,16 @@ export default function CartDrawer() {
   }
 
   function buildMessage() {
-    const lines = items.map(
-      (item, i) =>
-        `${i + 1}. ${item.name}\n   Size: ${item.size} | Qty: ${item.qty} | ${formatPKR(
-          item.price * item.qty
-        )}`
-    );
+    const origin = window.location.origin;
+
+    const lines = items.map((item, i) => {
+      const img = getItemImage(item);
+      const photo = img ? `\n   Photo: ${origin}${img}` : "";
+
+      return `${i + 1}. ${item.name}\n   Size: ${item.size} | Qty: ${item.qty} | ${formatPKR(
+        item.price * item.qty
+      )}${photo}`;
+    });
 
     return [
       "*NEW ORDER*",
@@ -90,7 +109,7 @@ export default function CartDrawer() {
     )}`;
     window.open(url, "_blank", "noopener,noreferrer");
 
-    // Optional: clear the bag after sending (only if your CartContext has clearCart)
+    // Clear the bag after sending (only if your CartContext has clearCart)
     if (typeof cart.clearCart === "function") cart.clearCart();
 
     setForm(EMPTY_FORM);
@@ -157,58 +176,63 @@ export default function CartDrawer() {
                 </div>
               ) : (
                 <ul className="flex flex-col gap-6">
-                  {items.map((item) => (
-                    <li key={item.key} className="flex gap-4">
-                      <div className="relative h-24 w-20 shrink-0 bg-paperDim">
-                        <Image
-                          src={`https://picsum.photos/seed/${item.seed}/200/240`}
-                          alt={item.name}
-                          fill
-                          className="object-cover grayscale"
-                          sizes="80px"
-                        />
-                      </div>
-                      <div className="flex-1 flex flex-col">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm leading-snug">{item.name}</p>
-                          <button
-                            onClick={() => removeItem(item.key)}
-                            className="text-ink/50 hover:text-rust focus-ring text-xs shrink-0"
-                            aria-label={`Remove ${item.name}`}
-                          >
-                            Remove
-                          </button>
+                  {items.map((item) => {
+                    const img = getItemImage(item);
+                    return (
+                      <li key={item.key} className="flex gap-4">
+                        <div className="relative h-24 w-20 shrink-0 bg-paperDim overflow-hidden">
+                          {img && (
+                            <Image
+                              src={img}
+                              alt={item.name}
+                              fill
+                              className="object-cover"
+                              sizes="80px"
+                            />
+                          )}
                         </div>
-                        <p className="text-ink/60 text-xs mt-1 font-mono">
-                          Size {item.size}
-                        </p>
-                        <div className="flex items-center justify-between mt-auto pt-2">
-                          <div className="flex items-center border border-ink/20">
+                        <div className="flex-1 flex flex-col">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm leading-snug">{item.name}</p>
                             <button
-                              className="w-7 h-7 focus-ring"
-                              onClick={() => updateQty(item.key, item.qty - 1)}
-                              aria-label="Decrease quantity"
+                              onClick={() => removeItem(item.key)}
+                              className="text-ink/50 hover:text-rust focus-ring text-xs shrink-0"
+                              aria-label={`Remove ${item.name}`}
                             >
-                              &minus;
-                            </button>
-                            <span className="w-7 text-center text-sm font-mono">
-                              {item.qty}
-                            </span>
-                            <button
-                              className="w-7 h-7 focus-ring"
-                              onClick={() => updateQty(item.key, item.qty + 1)}
-                              aria-label="Increase quantity"
-                            >
-                              +
+                              Remove
                             </button>
                           </div>
-                          <p className="font-mono text-sm">
-                            {formatPKR(item.price * item.qty)}
+                          <p className="text-ink/60 text-xs mt-1 font-mono">
+                            Size {item.size}
                           </p>
+                          <div className="flex items-center justify-between mt-auto pt-2">
+                            <div className="flex items-center border border-ink/20">
+                              <button
+                                className="w-7 h-7 focus-ring"
+                                onClick={() => updateQty(item.key, item.qty - 1)}
+                                aria-label="Decrease quantity"
+                              >
+                                &minus;
+                              </button>
+                              <span className="w-7 text-center text-sm font-mono">
+                                {item.qty}
+                              </span>
+                              <button
+                                className="w-7 h-7 focus-ring"
+                                onClick={() => updateQty(item.key, item.qty + 1)}
+                                aria-label="Increase quantity"
+                              >
+                                +
+                              </button>
+                            </div>
+                            <p className="font-mono text-sm">
+                              {formatPKR(item.price * item.qty)}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
