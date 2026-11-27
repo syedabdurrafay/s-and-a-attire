@@ -1,9 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 
-// Change this one line to match the real file in /public (letters must match exactly).
-// Examples: "/images/m1.jpg"  or  "/soldout/m1.jpg"
-const IMAGE_SRC = "/images/m1.jpg";
+// File location: public/soldout/m1.jpg  ->  URL path: /soldout/m1.jpg
+const IMAGE_SRC = "/soldout/m1.jpg";
 
 export default function SeasonBanner() {
   return (
