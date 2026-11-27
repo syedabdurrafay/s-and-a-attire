@@ -20,15 +20,16 @@ import { motion, useReducedMotion } from "framer-motion";
 // Change this number to speed up / slow down the auto slide (6000 = 6s, 7000 = 7s).
 const AUTO_SLIDE_MS = 7000;
 
+// The order here is the order they play. "The Check Shirt" now comes first.
 const VIDEOS = [
-  {
-    src: "/videohero/4649852-uhd_2160_4096_30fps.mp4",
-    label: "Urban Check SS26",
-    alt: "S & A Attire SS26 campaign film, part one",
-  },
   {
     src: "/videohero/10330470-uhd_2160_3840_25fps.mp4",
     label: "The Check Shirt",
+    alt: "S & A Attire SS26 campaign film, part one",
+  },
+  {
+    src: "/videohero/4649852-uhd_2160_4096_30fps.mp4",
+    label: "Urban Check SS26",
     alt: "S & A Attire SS26 campaign film, part two",
   },
 ];
@@ -201,20 +202,22 @@ export default function Hero() {
             Featured Drop — {VIDEOS[index].label}
           </motion.p>
 
+          {/* Brand lockup: big "S & A" with "ATTIRE" set between two thin rules */}
           <motion.h1
             variants={rise}
-            className="font-display font-medium leading-[0.9] tracking-tight text-[4rem] sm:text-[6rem] lg:text-[7.5rem] xl:text-[8.5rem]"
+            className="font-display font-medium leading-[0.9] tracking-tight text-[4.75rem] sm:text-[7rem] lg:text-[8.5rem] xl:text-[9.5rem]"
           >
             S&nbsp;&amp;&nbsp;A
           </motion.h1>
           <span className="sr-only">S &amp; A Attire — Clothing Outlet for Men and Women, Karachi</span>
 
-          <motion.p
-            variants={rise}
-            className="mt-3 font-sans text-[11px] sm:text-xs uppercase tracking-[0.5em] text-paper/80"
-          >
-            Attire
-          </motion.p>
+          <motion.div variants={rise} className="mt-4 sm:mt-5 flex items-center gap-4 sm:gap-5" aria-hidden="true">
+            <span className="h-px w-10 sm:w-16 lg:w-20 bg-paper/70" />
+            <span className="font-display text-2xl sm:text-4xl lg:text-5xl font-normal uppercase tracking-[0.35em] pl-[0.35em] text-paper">
+              Attire
+            </span>
+            <span className="h-px flex-1 max-w-[5rem] sm:max-w-[8rem] bg-paper/30" />
+          </motion.div>
 
           <motion.p
             variants={rise}

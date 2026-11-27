@@ -33,14 +33,10 @@ const PRICES = {
 };
 
 // ---------- Sizes ----------
-const SIZES = {
-  "Check Shirts": ["S", "M", "L", "XL", "XXL"],
-  Shirts: ["S", "M", "L", "XL", "XXL"],
-  "T-Shirts": ["S", "M", "L", "XL"],
-  Jackets: ["S", "M", "L", "XL"],
-};
+// The store only offers Medium, Large and XL for every product.
+const SIZES = ["M", "L", "XL"];
+const SIZE_LABELS = "Medium, Large, XL";
 
-const DEFAULT_SIZES = ["S", "M", "L", "XL"];
 const DEFAULT_BLURB = "From the S & A Attire outlet.";
 
 const BLURBS = {
@@ -56,7 +52,6 @@ const counters = {};
 function item({ category, prefix, label, folder, file, name, sold = false }) {
   counters[prefix] = (counters[prefix] || 0) + 1;
   const n = String(counters[prefix]).padStart(2, "0");
-  const sizes = SIZES[category] || DEFAULT_SIZES;
   return {
     slug: `${prefix}-${n}`,
     name: name || `${label} ${n}`,
@@ -66,8 +61,8 @@ function item({ category, prefix, label, folder, file, name, sold = false }) {
     // encodeURI turns spaces in file names into %20 so the image URL is valid.
     image: encodeURI(`/${folder}/${file}`),
     blurb: BLURBS[category] || DEFAULT_BLURB,
-    details: [`Available sizes: ${sizes.join(", ")}`, "Outlet piece, limited stock"],
-    sizes,
+    details: [`Available sizes: ${SIZE_LABELS}`, "Outlet piece, limited stock"],
+    sizes: SIZES,
     sold,
   };
 }
